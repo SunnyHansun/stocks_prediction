@@ -27,3 +27,16 @@ feature_scaler.pkl and target_scaler.pkl: load using joblib (part of sklearn)
     Both files constains sklearn StandardScaler objects used to normalize the input and target values. Can be used to reverse the normalization using inverse_transform().
 
 may need to "python3 -m pip install pandas numpy scikit-learn" if you dont have these libraries
+
+
+# Model Description 
+## Architecture
+Our model is a stacked Gated Recurrent Unit (GRU) network (`model.py`, class `GRUModel`)
+
+| Component | Details |
+|---|---|
+| Input | `(batch, 20, 3)`: per day, `open / prev close`, `close / prev close`, `(high - low) / prev close`, standardized with the training-set scaler |
+| GRU | 2 layers, hidden size 64, `batch_first=True`, dropout 0.2 between layers |
+| Readout | Final hidden state of the top GRU layer, then dropout (0.2) |
+| Fully connected | `Linear(64, 1)` |
+| Output | `(batch, 1)`: predicted standardized `next close / current close` |
