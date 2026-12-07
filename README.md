@@ -1,32 +1,56 @@
 # stocks_prediction
 
-# Data Processing Notes
-The data is normalized using sklearn StandardScaler and organized into 20-day sliding window training samples. These can all be converted to tensors if we want to use pyTorch. Here's the resulting files:
+# Data
+Our dataset consists of historical S\&P 500 price index data obtained from Finaeon. The S\&P 500 is a stock market index that tracks the performance of 500 selected large publicly traded companies in the United States. This dataset contains the date, opening, closing, highest, and lowest index values. 
 
-Data.npz: load using numpy, contains 3D array
+## Summary Statistics
+| Statistic | Value |
+|---|---:|
+| Data frequency | Daily |
+| Number of input features | 3 |
+| Sliding window size | 20 trading days |
+| Total samples before windowing | 25,320 |
+| Training samples | 15,173 |
+| Validation samples | 5,045 |
+| Testing samples | 5,045 |
+| Total samples after windowing | 25,263 |
 
-    Features: 
-    [curr open / previous close, 
-    curr close / previous close, 
-    (high-low) / previous close]
+| Statistic | Relative Open | Relative Close | Relative High-Low | Target |
+|---|---:|---:|---:|---:|
+| Count | 25320 | 25320 | 25320 | 25320 |
+| Mean | 1.000072 | 1.000297 | 0.014390 | 1.000297 |
+| Std. Dev. | 0.003412 | 0.011315 | 0.010732 | 0.011315 |
+| Min | 0.925331 | 0.795331 | 0.000000 | 0.795331 |
+| 25% | 1.000000 | 0.995601 | 0.008221 | 0.995601 |
+| Median | 1.000000 | 1.000468 | 0.012951 | 1.000468 |
+| 75% | 1.000000 | 1.005287 | 0.018103 | 1.005287 |
+| Max | 1.047841 | 1.165954 | 0.204705 | 1.165954 |
 
-    Target:
-    next day's close / curr day's close
+The summary statistics in the second table were obtained using the pandas .describe() function before Z-score normalization. The mean relative open and relative close values are both close to 1, indicating small changes between trading days. The relative closing index has a higher standard deviation than the relative opening index, which indicates that the market tends to change more over an entire trading day than overnight. 
 
-    Shape:
-    X_train, y_train: (15173, 20, 3), (15173, 1)
-    X_val, y_val: (5045, 20, 3), (5045, 1)
-    X_test, y_test: (5045, 20, 3), (5045, 1)
+## Data Preprocessing
+1. Convert the dates and index values to appropriate datetime and numeric data types, and sort the data chronologically.
 
-    e.g. X_train is all training windows        (15173, 20, 3)
-    X_train[0] is the first 20 day window       (20, 3)
-    X_train[0][0] is the features of the first day within the first window (3, )
+2. Remove all observations before January 2, 1930 to exclude earlier records containing identical indexing data values and ensure a consistent daily data frequency. 
 
-feature_scaler.pkl and target_scaler.pkl: load using joblib (part of sklearn)
+3. Construct three input features: relative opening index, relative closing index, and relative daily high-low difference. 
 
-    Both files constains sklearn StandardScaler objects used to normalize the input and target values. Can be used to reverse the normalization using inverse_transform().
+- Relative opening index: Today's open / Previous day's close
+- Relative closing index: Today's close / Previous day's close
+- Relative daily high-low difference: (Today's high - Today's low) / Previous day's close
 
-may need to "python3 -m pip install pandas numpy scikit-learn" if you dont have these libraries
+Since historical index values vary significantly in magnitude across different time periods, all three features are calculated relative to the previous trading day's closing index. This reduces the differences in scale and allows the model to focus on market movements rather than absolute index values. 
+
+The target variable is constructed by dividing the next trading day's closing index by the current trading day's closing index.
+
+4. Remove rows containing missing or non-finite feature or target values (e.g. NaN or inf) resulting from missing data, shifting operations, or division by zero.
+
+5. Split the data chronologically into 60/20/20 for training/validation/testing sets. The data was split chronologically to prevent data leakage where future data points might be in the training set. The split of 60/20/20 was chosen because this ratio provides a decent amount of data for training while keeping sufficient data for hyperparameter tuning and final model evaluations.   
+
+6. Apply Z-score normalization using scikit-learn's StandardScaler to standardize the input and target data. Separate scalars, feature_scaler and target_scaler, are used for the input features and the target variable. The formula used is $$z = \frac{x - \mu_{\text{train}}}{\sigma_{\text{train}}}$$
+To prevent data leakage, the mean and standard deviation were calculated only from the training set and used to transform the training, validation, and testing sets.
+
+7. Use the sliding window approach to construct the training samples. Each input sample consists of data from 20 consecutive trading days, which are used to predict the closing value for the following trading day. This results in an input shape of (20, 3), where each row represents one trading day, while the three columns represent the three features discussed above. 
 
 
 # Model Description 
