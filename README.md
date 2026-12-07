@@ -40,3 +40,12 @@ Our model is a stacked Gated Recurrent Unit (GRU) network (`model.py`, class `GR
 | Readout | Final hidden state of the top GRU layer, then dropout (0.2) |
 | Fully connected | `Linear(64, 1)` |
 | Output | `(batch, 1)`: predicted standardized `next close / current close` |
+
+
+# Ethical Considerations
+
+Our model relies on historical S&P 500 data sourced from Finaeon. This dataset only contains macro-level market indices, so it has no personally identifiable information (PII), meaning there are no risks related to human subjects, privacy, or consent. We ensure our use of this data complies with relevant copyright and fair-use terms. However, from a fairness perspective, we acknowledge that historical financial data is not strictly neutral, as it intrinsically contains over a century of systemic economic disparities, market biases, and historical regulatory environments. A model trained on this data assumes future market behavior will mirror the past, which may fail during external macroeconomic shocks.
+
+The real-world deployment of accurate financial prediction models poses some socioeconomic and security risks. From a socioeconomic standpoint, if deep learning models are misused by institutional investors, they can worsen wealth inequality by centralizing financial power among people with the computational resources to deploy them at scale. Furthermore, algorithmic trading creates substantial security and safety vulnerabilities: if mass automated systems react to a predicted trend, it can trigger huge automated sell-offs. These sell-offs can negatively impact the broader economy and harm retail investors.
+
+To mitigate these possible harms, we will thoroughly document our model and dataset limitations to prevent misuse, explicitly stating that this model is designed strictly for academic research and must not be used as financial advice or deployed in a live trading environment.
