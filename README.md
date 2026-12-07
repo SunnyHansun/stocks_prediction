@@ -35,20 +35,19 @@ The summary statistics in the second table were obtained using the pandas .descr
 
 3. Construct three input features: relative opening index, relative closing index, and relative daily high-low difference. 
 
-- Relative opening index: Today's open / Previous day's close
-- Relative closing index: Today's close / Previous day's close
-- Relative daily high-low difference: (Today's high - Today's low) / Previous day's close
+   - Relative opening index: Today's open / Previous day's close
+   - Relative closing index: Today's close / Previous day's close
+   - Relative daily high-low difference: (Today's high - Today's low) / Previous day's close
 
-Since historical index values vary significantly in magnitude across different time periods, all three features are calculated relative to the previous trading day's closing index. This reduces the differences in scale and allows the model to focus on market movements rather than absolute index values. 
+   Since historical index values vary significantly in magnitude across different time periods, all three features are calculated relative to the previous trading day's closing index. This reduces the differences in scale and allows the model to focus on market movements rather than absolute index values. 
 
-The target variable is constructed by dividing the next trading day's closing index by the current trading day's closing index.
+   The target variable is constructed by dividing the next trading day's closing index by the current trading day's closing index.
 
 4. Remove rows containing missing or non-finite feature or target values (e.g. NaN or inf) resulting from missing data, shifting operations, or division by zero.
 
 5. Split the data chronologically into 60/20/20 for training/validation/testing sets. The data was split chronologically to prevent data leakage where future data points might be in the training set. The split of 60/20/20 was chosen because this ratio provides a decent amount of data for training while keeping sufficient data for hyperparameter tuning and final model evaluations.   
 
-6. Apply Z-score normalization using scikit-learn's StandardScaler to standardize the input and target data. Separate scalars, feature_scaler and target_scaler, are used for the input features and the target variable. The formula used is $$z = \frac{x - \mu_{\text{train}}}{\sigma_{\text{train}}}$$
-To prevent data leakage, the mean and standard deviation were calculated only from the training set and used to transform the training, validation, and testing sets.
+6. Apply Z-score normalization using scikit-learn's StandardScaler to standardize the input and target data. Separate scalars, feature_scaler and target_scaler, are used for the input features and the target variable. The formula used is `z = (x - mean_train) / std_train`. To prevent data leakage, the mean and standard deviation were calculated only from the training set and used to transform the training, validation, and testing sets.
 
 7. Use the sliding window approach to construct the training samples. Each input sample consists of data from 20 consecutive trading days, which are used to predict the closing value for the following trading day. This results in an input shape of (20, 3), where each row represents one trading day, while the three columns represent the three features discussed above. 
 
