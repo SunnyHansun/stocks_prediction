@@ -26,7 +26,7 @@ Our dataset consists of historical S\&P 500 price index data obtained from Finae
 | 75% | 1.000000 | 1.005287 | 0.018103 | 1.005287 |
 | Max | 1.047841 | 1.165954 | 0.204705 | 1.165954 |
 
-The summary statistics in the second table were obtained using the pandas 'describe()' function before Z-score normalization. The mean relative open and relative close values are both close to 1, indicating small changes between trading days. The relative closing index has a higher standard deviation than the relative opening index, which indicates that the market tends to change more over an entire trading day than overnight. 
+The summary statistics in the second table were obtained using the pandas `describe()` function before Z-score normalization. The mean relative open and relative close values are both close to 1, indicating small changes between trading days. The relative closing index has a higher standard deviation than the relative opening index, which indicates that the market tends to change more over an entire trading day than overnight. 
 
 ## Data Preprocessing
 1. Convert the dates and index values to appropriate datetime and numeric data types, and sort the data chronologically.
@@ -47,7 +47,7 @@ The summary statistics in the second table were obtained using the pandas 'descr
 
 5. Split the data chronologically into 60/20/20 for training/validation/testing sets. The data was split chronologically to prevent data leakage where future data points might be in the training set. The split of 60/20/20 was chosen because this ratio provides a decent amount of data for training while keeping sufficient data for hyperparameter tuning and final model evaluations.   
 
-6. Apply Z-score normalization using scikit-learn's 'StandardScaler' to standardize the input and target data. Separate scalars, 'feature_scaler' and 'target_scaler', are used for the input features and the target variable. The formula used is `z = (x - mean_train) / std_train`. To prevent data leakage, the mean and standard deviation were calculated only from the training set and used to transform the training, validation, and testing sets.
+6. Apply Z-score normalization using scikit-learn's `StandardScaler` to standardize the input and target data. Separate scalars, `feature_scaler` and `target_scaler`, are used for the input features and the target variable. The formula used is `z = (x - mean_train) / std_train`. To prevent data leakage, the mean and standard deviation were calculated only from the training set and used to transform the training, validation, and testing sets.
 
 7. Use the sliding window approach to construct the training samples. Each input sample consists of data from 20 consecutive trading days, which are used to predict the closing value for the following trading day. This results in an input shape of (20, 3), where each row represents one trading day, while the three columns represent the three features discussed above. 
 
