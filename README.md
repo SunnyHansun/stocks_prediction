@@ -48,19 +48,20 @@ The forward pass (`GRUModel.forward` from `model.py`) works as follows:
 7. **Un-normalization.** The scalar is in standardized units, so `predict()` applies `target_scaler.inverse_transform` to get the predicted `next close/current close` ratio.
 
 
-## Parameters
-The trainable parameters come from the two GRU layers and the final linear layer. Dropout and the sliding window have no parameters.
+## Number of Parameters
+The model has **9,921 trainable parameters**. They come from the GRU layers and the final linear layer. Dropout and the sliding window have no parameters.
 
 Each GRU layer has 3 sets of weights (one each for the reset gate, update gate, and candidate state). For input size `n` and hidden size `h`, one layer has:
 - input-to-hidden weights: `3 * h * n`
 - hidden-to-hidden weights: `3 * h * h`
 - two bias vectors (`b_i` and `b_h`): `2 * 3 * h`
 
-| Layer | Input size `n` | Hidden size `h` | Parameters |
-|---|---:|---:|---|
-| GRU layer 1 | 3 | 32 | `3·h·n + 3·h·h + 2·3·h` |
-| GRU layer 2 | 32 | 32 | `3·h·n + 3·h·h + 2·3·h` |
-| Fully connected `Linear(32, 1)` | 32 | 1 | `32·1` weights + `1` bias |
+| Layer | Calculation | Parameters |
+|---|---|---:|
+| GRU layer 1 (`n = 3`, `h = 32`) | `3·32·3` + `3·32·32` + `2·3·32` = 288 + 3,072 + 192 | 3,552 |
+| GRU layer 2 (`n = 32`, `h = 32`) | `3·32·32` + `3·32·32` + `2·3·32` = 3,072 + 3,072 + 192 | 6,336 |
+| Fully connected `Linear(32, 1)` | `32·1` weights + `1` bias | 33 |
+| **Total** | | **9,921** |
 
 
 ## Final Hyperparameters
@@ -77,6 +78,15 @@ The values below are the result of the tuning process described in the **Trainin
 | Epochs | 4 |
 | Batch size | 1 (weights are updated after every window) |
 | Input window | 20 trading days |
+
+## Example Predictions on the Test Set
+The two examples below are taken from the test set (2006 to October 2026). They are the windows with the lowest and highest squared error, respectively. The values are the model's output after un-normalization, i.e. the predicted `next close/current close`.
+
+| | Predicted ratio | Actual ratio | Interpretation |
+|---|---:|---:|---|
+| **Successful example** | 1.000886 | 1.000885 | Predicted a +0.089% move; the actual move was +0.089%. |
+| **Unsuccessful example** | 1.001248 | 0.880159 | Predicted a +0.125% move; the index actually fell about 12% in a single day. |
+
 
 
 
