@@ -17,6 +17,19 @@ Our model is a stacked Gated Recurrent Unit (GRU) network (`model.py`, class `GR
 | Fully connected | `Linear(32, 1)` |
 | Output | `(batch, 1)`: predicted standardized `next close/current close` |
 
+## Model Diagram
+
+```mermaid
+flowchart TD
+    A["Input window: 20 trading days x 3 features<br/>(open/prev close, close/prev close, (high-low)/prev close)"]
+    A --> B["GRU layer 1 (input 3 → hidden 32)<br/>processes day 1 → day 20, one step at a time"]
+    B -->|"hidden-state sequence (20 x 32)<br/>+ dropout 0.5 between layers"| C["GRU layer 2 (input 32 → hidden 32)<br/>processes day 1 → day 20"]
+    C -->|"keep ONLY the final hidden state h_20 (32 values)"| D["Dropout (p = 0.5)"]
+    D --> E["Fully connected: Linear(32 → 1)"]
+    E --> F["Output: standardized next close / current close"]
+    F --> G["target_scaler.inverse_transform → real ratio"]
+```
+
 ## Forward Pass
 The forward pass (`GRUModel.forward` from `model.py`) works as follows:
 
