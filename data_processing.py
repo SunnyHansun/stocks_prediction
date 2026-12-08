@@ -61,16 +61,6 @@ X_train = feature_scaler.transform(train_data[feature_cols])
 X_val = feature_scaler.transform(val_data[feature_cols])
 X_test = feature_scaler.transform(test_data[feature_cols])
 
-# debugging prints
-"""print("Training data:")
-print(X_train[:5])
-
-print("Validation data:")
-print(X_val[:5])
-
-print("Testing data:")
-print(X_test[:5])"""
-
 # normalize target
 target_scaler = StandardScaler()
 target_scaler.fit(train_data[["target"]])
@@ -79,9 +69,6 @@ y_train = target_scaler.transform(train_data[["target"]])
 y_val = target_scaler.transform(val_data[["target"]])
 y_test = target_scaler.transform(test_data[["target"]])
 
-# debugging prints
-#print("Training targets:")
-#print(y_train[:5])
 
 # ==== Create sliding window ==== 
 def create_window(features, targets, size=20):
