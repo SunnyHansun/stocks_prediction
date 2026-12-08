@@ -64,6 +64,24 @@ Our model is a stacked Gated Recurrent Unit (GRU) network (`model.py`, class `GR
 | Fully connected | `Linear(64, 1)` |
 | Output | `(batch, 1)`: predicted standardized `next close / current close` |
 
+# Training
+We focused on tuning the following hyperparameters: the number of layers, the number of hidden units, the dropout percentage, the learning rate of gradient descent, and the number of epochs for training. While we recognize that the input sequence length could also be tuned, we decided to keep this parameter fixed as a user of this model could input a variable sequence length, and ideally, the model should be able to perform well. Thus, we focused on tuning the hyperparameters that can help the model perform well no matter the sequence length. 
+
+We started off by varying the layer size and keeping the other hyperparameters fixed. We tested 1 and 2 layers, but not more, to preserve computational efficiency. The model with two layers had a lower validation error. 
+
+| Number of Layers | Validation Error | 
+|---|---|
+| 1 | 0.9182030967096272 |
+| 2 |  0.9178690737772469 |
+
+Next, we varied the number of hidden units while keeping the layer size 2. The model with 32 units per layer had the lowest validation error.
+
+After that, keeping the hidden units at 32 and the layer size at 2, we tried different dropout rates. The dropout of 0.5 produced the lowest validation error. 
+
+In previous hyperparameter tests, the learning rate was fixed at 0.001, so we experimented with other learning rates both less than and greater than 0.001. The learning rate 0.0025 outperformed 0.001, so we kept it. 
+
+
+Rather than explicitly trying different epoch numbers, we implemented early stopping. We let the training loop run for 30 epochs, and plotted the training and validation errors after each epoch. We noted that after epoch 8, the validation error goes back up after hitting the minimum, so we chose 8 epochs for the final model. 
 
 # Ethical Considerations
 
