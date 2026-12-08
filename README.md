@@ -101,6 +101,21 @@ Each GRU layer has 3 sets of weights (one each for the reset gate, update gate, 
 | Fully connected `Linear(32, 1)` | `32·1` weights + `1` bias | 33 |
 | **Total** | | **9,921** |
 
+## Final Hyperparameters
+The values below are the result of the tuning process described in the **Training section**.
+
+| Hyperparameter | Value |
+|---|---|
+| GRU layers | 2 |
+| Hidden units per layer | 32 |
+| Dropout | 0.5 |
+| Optimizer | Adam |
+| Learning rate | 0.0025 |
+| Loss | Mean squared error (on standardized targets) |
+| Epochs | 4 |
+| Batch size | 1 (weights are updated after every window) |
+| Input window | 20 trading days |
+
 
 # Training
 We focused on tuning the following hyperparameters: the number of layers, the number of hidden units, the dropout percentage, the learning rate of gradient descent, and the number of epochs for training. While we recognize that the input sequence length could also be tuned, we decided to keep this parameter fixed as a user of this model could input a variable sequence length, and ideally, the model should be able to perform well. Thus, we focused on tuning the hyperparameters that can help the model perform well no matter the sequence length. 
