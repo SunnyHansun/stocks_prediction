@@ -56,17 +56,51 @@ The summary statistics in the second table were obtained using the pandas `descr
 
 
 # Model Description 
-Our model is a stacked Gated Recurrent Unit (GRU) network (`model.py`, class `GRUModel`) implemented in PyTorch. It reads a window of the 20 most recent trading days and outputs a single number: the predicted (standardized) ratio `next close / current close`. Multiplying this ratio by the current day's closing index gives the predicted next-day closing index.
+Our model is a stacked Gated Recurrent Unit (GRU) network (`model.py`, class `GRUModel`) implemented in PyTorch. It reads a window of the 20 most recent trading days and outputs a single number: the predicted (standardized) ratio `next close/current close`. Multiplying this ratio by the current day's closing index gives the predicted next-day closing index.
 
 ## Architecture
 
 | Component | Details |
 |---|---|
-| Input | `(batch, 20, 3)`: per day, `open / prev close`, `close / prev close`, `(high - low) / prev close`, standardized with the training-set scaler |
+| Input | `(batch, 20, 3)`: per day, `open/prev close`, `close/prev close`, `(high - low) / prev close`, standardized with the training-set scaler |
 | GRU | 2 layers, hidden size 32, `batch_first=True`, dropout 0.5 between layers |
 | Readout | Final hidden state of the top GRU layer, then dropout (0.5) |
 | Fully connected | `Linear(32, 1)` |
-| Output | `(batch, 1)`: predicted standardized `next close / current close` |
+| Output | `(batch, 1)`: predicted standardized `next close/current close` |
+
+## Forward Pass
+The forward pass (`GRUModel.forward` from `model.py`) works as follows:
+
+1. **Input.** A window `x` of shape `(20, 3)` (or `(batch, 20, 3)`) is fed in, one row per trading day.
+2. **GRU layer 1.** For each day `t = 1, ..., 20`, the layer updates its hidden state `h_t` (32 numbers) from the day's features `x_t` and the previous hidden state `h_{t-1}`, using PyTorch's GRU equations:
+   - Reset gate: `r_t = sigmoid(W_ir x_t + b_ir + W_hr h_{t-1} + b_hr)`. Controls how much of the previous state the model uses when proposing new information.
+   - Update gate: `z_t = sigmoid(W_iz x_t + b_iz + W_hz h_{t-1} + b_hz)`. Controls how much of the old state to keep versus replace.
+   - Candidate state: `n_t = tanh(W_in x_t + b_in + r_t * (W_hn h_{t-1} + b_hn))`
+   - New hidden state: `h_t = (1 - z_t) * n_t + z_t * h_{t-1}`
+
+   The initial hidden state `h_0` is all zeros.
+3. **Dropout between layers.** The sequence of hidden states from layer 1 (`20 x 32`) goes through dropout (p = 0.5) before becoming the input of layer 2. This is active only during training.
+4. **GRU layer 2.** Same equations as layer 1, but the input size is 32 (layer 1's hidden states) instead of 3.
+5. **Readout.** Out of all 20 time steps, only the final hidden state of the top layer (`h_n[-1]`, 32 numbers) is kept, since it summarizes the entire 20-day window.
+6. **Dropout and linear layer.** The final hidden state goes through dropout (p = 0.5, training only), then `Linear(32, 1)` to produce one scalar.
+7. **Un-normalization.** The scalar is in standardized units, so `predict()` applies `target_scaler.inverse_transform` to get the predicted `next close/current close` ratio.
+
+
+## Number of Parameters
+The model has **9,921 trainable parameters**. They come from the GRU layers and the final linear layer. Dropout and the sliding window have no parameters.
+
+Each GRU layer has 3 sets of weights (one each for the reset gate, update gate, and candidate state). For input size `n` and hidden size `h`, one layer has:
+- input-to-hidden weights: `3 * h * n`
+- hidden-to-hidden weights: `3 * h * h`
+- two bias vectors (`b_i` and `b_h`): `2 * 3 * h`
+
+| Layer | Calculation | Parameters |
+|---|---|---:|
+| GRU layer 1 (`n = 3`, `h = 32`) | `3·32·3` + `3·32·32` + `2·3·32` = 288 + 3,072 + 192 | 3,552 |
+| GRU layer 2 (`n = 32`, `h = 32`) | `3·32·32` + `3·32·32` + `2·3·32` = 3,072 + 3,072 + 192 | 6,336 |
+| Fully connected `Linear(32, 1)` | `32·1` weights + `1` bias | 33 |
+| **Total** | | **9,921** |
+
 
 # Training
 We focused on tuning the following hyperparameters: the number of layers, the number of hidden units, the dropout percentage, the learning rate of gradient descent, and the number of epochs for training. While we recognize that the input sequence length could also be tuned, we decided to keep this parameter fixed as a user of this model could input a variable sequence length, and ideally, the model should be able to perform well. Thus, we focused on tuning the hyperparameters that can help the model perform well no matter the sequence length. 
@@ -113,8 +147,17 @@ Therefore, the final model trains with 4 epochs, uses a learning rate of 0.0025,
 
 # Ethical Considerations
 
-Our model relies on historical S&P 500 data sourced from Finaeon. This dataset only contains macro-level market indices, so it has no personally identifiable information (PII), meaning there are no risks related to human subjects, privacy, or consent. We ensure our use of this data complies with relevant copyright and fair-use terms. However, from a fairness perspective, we acknowledge that historical financial data is not strictly neutral, as it intrinsically contains over a century of systemic economic disparities, market biases, and historical regulatory environments. A model trained on this data assumes future market behavior will mirror the past, which may fail during external macroeconomic shocks.
+## Data Privacy and Consent
+Our model relies on historical S&P 500 data sourced from Finaeon. This dataset only contains macro-level market indices, so it has no personally identifiable information (PII), meaning there are no risks related to human subjects, privacy, or consent. We ensure our use of this data complies with relevant copyright and fair-use terms. 
 
-The real-world deployment of accurate financial prediction models poses some socioeconomic and security risks. From a socioeconomic standpoint, if deep learning models are misused by institutional investors, they can worsen wealth inequality by centralizing financial power among people with the computational resources to deploy them at scale. Furthermore, algorithmic trading creates substantial security and safety vulnerabilities: if mass automated systems react to a predicted trend, it can trigger huge automated sell-offs. These sell-offs can negatively impact the broader economy and harm retail investors.
+## Fairness and Bias in Historical Data
+From a fairness perspective, we acknowledge that historical financial data is not strictly neutral, as it intrinsically contains over a century of systemic economic disparities, market biases, and historical regulatory environments. A model trained on this data assumes future market behavior will mirror the past, which may fail during external macroeconomic shocks.
 
+## Socioeconomic Risks
+From a socioeconomic standpoint, if deep learning models are misused by institutional investors, they can worsen wealth inequality by centralizing financial power among people with the computational resources to deploy them at scale. 
+
+## Security and Market Stability Risks
+Furthermore, algorithmic trading creates substantial security and safety vulnerabilities: if mass automated systems react to a predicted trend, it can trigger huge automated sell-offs. These sell-offs can negatively impact the broader economy and harm retail investors.
+
+## Mitigation and Intended Use
 To mitigate these possible harms, we will thoroughly document our model and dataset limitations to prevent misuse, explicitly stating that this model is designed strictly for academic research and must not be used as financial advice or deployed in a live trading environment.
