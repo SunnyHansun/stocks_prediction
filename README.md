@@ -86,20 +86,20 @@ The forward pass (`GRUModel.forward` from `model.py`) works as follows:
 7. **Un-normalization.** The scalar is in standardized units, so `predict()` applies `target_scaler.inverse_transform` to get the predicted `next close/current close` ratio.
 
 
-## Number of Parameters
-The model has **9,921 trainable parameters**. They come from the GRU layers and the final linear layer. Dropout and the sliding window have no parameters.
+## Parameters
+The trainable parameters come from the two GRU layers and the final linear layer. Dropout and the sliding window have no parameters.
 
 Each GRU layer has 3 sets of weights (one each for the reset gate, update gate, and candidate state). For input size `n` and hidden size `h`, one layer has:
 - input-to-hidden weights: `3 * h * n`
 - hidden-to-hidden weights: `3 * h * h`
 - two bias vectors (`b_i` and `b_h`): `2 * 3 * h`
 
-| Layer | Calculation | Parameters |
-|---|---|---:|
-| GRU layer 1 (`n = 3`, `h = 32`) | `3·32·3` + `3·32·32` + `2·3·32` = 288 + 3,072 + 192 | 3,552 |
-| GRU layer 2 (`n = 32`, `h = 32`) | `3·32·32` + `3·32·32` + `2·3·32` = 3,072 + 3,072 + 192 | 6,336 |
-| Fully connected `Linear(32, 1)` | `32·1` weights + `1` bias | 33 |
-| **Total** | | **9,921** |
+| Layer | Input size `n` | Hidden size `h` | Parameters |
+|---|---:|---:|---|
+| GRU layer 1 | 3 | 32 | `3·h·n + 3·h·h + 2·3·h` |
+| GRU layer 2 | 32 | 32 | `3·h·n + 3·h·h + 2·3·h` |
+| Fully connected `Linear(32, 1)` | 32 | 1 | `32·1` weights + `1` bias |
+
 
 ## Final Hyperparameters
 The values below are the result of the tuning process described in the **Training section**.
