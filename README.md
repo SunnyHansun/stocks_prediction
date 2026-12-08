@@ -1,12 +1,15 @@
 # stocks_prediction
 
+# Introduction
+This project aims to predict the next day's closing index value of the S&P 500 relative to the current day's closing index value using historical marketing data. We implement a Gated Recurrent Unit (GRU) Recurrent Neural Network to capture long-term marketing dependencies and complex non-linear patterns. We chose the GRU architecture for its ability to reduce vanishing gradients and perform computations more efficiently than Long Short Term Memory (LSTM) models. 
+
 # Data
 Our dataset consists of historical S\&P 500 price index data obtained from Finaeon. The S\&P 500 is a stock market index that tracks the performance of 500 selected large publicly traded companies in the United States. This dataset contains the date, opening, closing, highest, and lowest index values. 
 
 ## Summary Statistics
 | Statistic | Value |
 |---|---:|
-| Data frequency | Daily |
+| Data Time Step | Daily |
 | Number of input features | 3 |
 | Sliding window size | 20 trading days |
 | Total samples before windowing | 25,320 |
