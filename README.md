@@ -49,7 +49,7 @@ The summary statistics in the second table were obtained using the pandas `descr
 
 6. Apply Z-score normalization using scikit-learn's `StandardScaler` to standardize the input and target data. Separate scalars, `feature_scaler` and `target_scaler`, are used for the input features and the target variable. The formula used is `z = (x - mean_train) / std_train`. To prevent data leakage, the mean and standard deviation were calculated only from the training set and used to transform the training, validation, and testing sets.
 
-7. Use the sliding window approach to construct the training samples. Each input sample consists of data from 20 consecutive trading days, which are used to predict the closing value for the following trading day. This results in an input shape of (20, 3), where each row represents one trading day, while the three columns represent the three features discussed above. 
+7. Use the sliding window approach with a window size of 20 and stride of 1 to construct samples for each dataset. Each input sample contains the three features from 20 consecutive trading days. The corresponding target is the closing index of the next day divided by the closing index of the last day in the window. This results in an input shape of (20, 3), where each row represents one trading day, while the three columns represent the three features discussed above. 
 
 
 # Model Description 
