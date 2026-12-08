@@ -59,9 +59,9 @@ Our model is a stacked Gated Recurrent Unit (GRU) network (`model.py`, class `GR
 | Component | Details |
 |---|---|
 | Input | `(batch, 20, 3)`: per day, `open / prev close`, `close / prev close`, `(high - low) / prev close`, standardized with the training-set scaler |
-| GRU | 2 layers, hidden size 64, `batch_first=True`, dropout 0.2 between layers |
-| Readout | Final hidden state of the top GRU layer, then dropout (0.2) |
-| Fully connected | `Linear(64, 1)` |
+| GRU | 2 layers, hidden size 32, `batch_first=True`, dropout 0.5 between layers |
+| Readout | Final hidden state of the top GRU layer, then dropout (0.5) |
+| Fully connected | `Linear(32, 1)` |
 | Output | `(batch, 1)`: predicted standardized `next close / current close` |
 
 # Training
@@ -69,19 +69,41 @@ We focused on tuning the following hyperparameters: the number of layers, the nu
 
 We started off by varying the layer size and keeping the other hyperparameters fixed. We tested 1 and 2 layers, but not more, to preserve computational efficiency. The model with two layers had a lower validation error. 
 
-| Number of Layers | Validation Error | 
+| Number of Layers | Validation MSE | 
 |---|---|
 | 1 | 0.9182030967096272 |
-| 2 |  0.9178690737772469 |
+| 2 | 0.9178690737772469 |
 
 Next, we varied the number of hidden units while keeping the layer size 2. The model with 32 units per layer had the lowest validation error.
 
+| Number of Hidden Units | Validation MSE | 
+|---|---|
+| 12 | 0.9181608932789971 |
+| 32 | 0.9168429317511728 |
+| 64 | 0.9178690737772469 |
+
 After that, keeping the hidden units at 32 and the layer size at 2, we tried different dropout rates. The dropout of 0.5 produced the lowest validation error. 
 
-In previous hyperparameter tests, the learning rate was fixed at 0.001, so we experimented with other learning rates both less than and greater than 0.001. The learning rate 0.0025 outperformed 0.001, so we kept it. 
+| Dropout | Validation MSE | 
+|---|---|
+| 0.1 | 0.9180356700361073 |
+| 0.2 | 0.9168429317511728 |
+| 0.3 | 0.9178014302707359 |
+| 0.4 | 0.9174218039901418 |
+| 0.5 | 0.9156705930168723 |
 
+In previous hyperparameter tests, the learning rate was fixed at 0.001, so we experimented with other learning rates both less than and greater than 0.001, while keeping the other hyperparameters fixed to the best we found so far. The learning rate 0.0025 outperformed 0.001, so we kept it. 
 
-Rather than explicitly trying different epoch numbers, we implemented early stopping. We let the training loop run for 30 epochs, and plotted the training and validation errors after each epoch. We noted that after epoch 8, the validation error goes back up after hitting the minimum, so we chose 8 epochs for the final model. 
+| Learning Rate | Validation MSE | 
+|---|---|
+| 0.0005 | 0.9185960596046383 |
+| 0.001 | 0.9156705930168723 |
+| 0.0025 | 0.9154871277523691 |
+| 0.015 | 0.9265645573535707 |
+
+Rather than explicitly trying different epoch numbers, we implemented early stopping. We let the training loop run for 8 epochs, and plotted the training and validation errors after each epoch. We noted that after epoch 4, the validation error slowly goes on an upward trend after hitting the minimum, so we chose 4 epochs for the final model. The trainingcurve.png is a photo of the training and validation error curves (note that the final model stops early at epoch 3 on the graph with zero-based indexing).
+
+Therefore, the final model trains with 4 epochs, uses a learning rate of 0.0025, has a dropout rate of 0.5, contains 2 layers, and 32 hidden units in each layer. 
 
 # Ethical Considerations
 
