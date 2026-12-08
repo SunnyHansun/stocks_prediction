@@ -104,6 +104,7 @@ In previous hyperparameter tests, the learning rate was fixed at 0.001, so we ex
 Rather than explicitly trying different epoch numbers, we implemented early stopping. We let the training loop run for 8 epochs, and plotted the training and validation errors after each epoch. We noted that after epoch 4, the validation error slowly goes on an upward trend after hitting the minimum, so we chose 4 epochs for the final model. The trainingcurve.png is a photo of the training and validation error curves (note that the final model stops early at epoch 3 on the graph with zero-based indexing).
 
 ![Training and validation curve of the model with tuned hyperparameters, used to determine early stopping.](trainingcurve.png)
+
 Therefore, the final model trains with 4 epochs, uses a learning rate of 0.0025, has a dropout rate of 0.5, contains 2 layers, and 32 hidden units in each layer. 
 
 # Ethical Considerations
