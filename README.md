@@ -56,8 +56,9 @@ The summary statistics in the second table were obtained using the pandas `descr
 
 
 # Model Description 
+Our model is a stacked Gated Recurrent Unit (GRU) network (`model.py`, class `GRUModel`) implemented in PyTorch. It reads a window of the 20 most recent trading days and outputs a single number: the predicted (standardized) ratio `next close / current close`. Multiplying this ratio by the current day's closing index gives the predicted next-day closing index.
+
 ## Architecture
-Our model is a stacked Gated Recurrent Unit (GRU) network (`model.py`, class `GRUModel`)
 
 | Component | Details |
 |---|---|
