@@ -84,8 +84,8 @@ The two examples below are taken from the test set (2006 to October 2026). They 
 
 | | Predicted ratio | Actual ratio | Interpretation |
 |---|---:|---:|---|
-| **Successful example** | 1.000886 | 1.000885 | Predicted a +0.089% move; the actual move was +0.089%. |
-| **Unsuccessful example** | 1.001248 | 0.880159 | Predicted a +0.125% move; the index actually fell about 12% in a single day. |
+| **Successful example** | 1.000886 | 1.000885 | Predicted a +0.089% move. The actual move was +0.089%. |
+| **Unsuccessful example** | 1.001248 | 0.880159 | Predicted a +0.125% move. The actual index fell about 12% in a single day. |
 
 
 
