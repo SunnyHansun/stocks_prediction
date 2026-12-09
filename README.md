@@ -91,7 +91,7 @@ The two examples below are taken from the test set (2006 to October 2026). They 
 
 
 # Data
-Our dataset consists of historical S\&P 500 price index data obtained from Finaeon. The S\&P 500 is a stock market index that tracks the performance of 500 selected large publicly traded companies in the United States. This dataset contains the date, opening, closing, highest, and lowest index values. The datasets used in this project can be reproduced by running `python3 data_processing.py` which produces `data.npz`, `feature_scaler.pkl`, and `target_scaler.pkl`. 
+Our dataset consists of historical S\&P 500 price index data obtained from [Finaeon](https://librarysearch.library.utoronto.ca/nde/fulldisplay?context=L&vid=01UTORONTO_INST:UTORONTO_NDE&search_scope=UTL_AND_CI&tab=Everything&lang=en&docid=alma991106771515706196). The S\&P 500 is a stock market index that tracks the performance of 500 selected large publicly traded companies in the United States. The dataset can be downloaded by logging into Finaeon, navigating to the S&P 500 Composite Price Index and selecting the open, high, low, close data fields. Each record contains the date and the corresponding opening, highest, lowest, and closing index values. After downloading the original dataset, the processed data and scalers can be reproduced by running `python3 data_processing.py` which produces `data.npz`, `feature_scaler.pkl`, and `target_scaler.pkl`. 
 
 ## Summary Statistics
 | Statistic | Value |
