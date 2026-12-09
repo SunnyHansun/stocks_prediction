@@ -91,7 +91,7 @@ The two examples below are taken from the test set (2006 to October 2026). They 
 
 
 # Data
-Our dataset consists of historical S\&P 500 price index data obtained from Finaeon. The S\&P 500 is a stock market index that tracks the performance of 500 selected large publicly traded companies in the United States. This dataset contains the date, opening, closing, highest, and lowest index values. 
+Our dataset consists of historical S\&P 500 price index data obtained from Finaeon. The S\&P 500 is a stock market index that tracks the performance of 500 selected large publicly traded companies in the United States. This dataset contains the date, opening, closing, highest, and lowest index values. The datasets used in this project can be reproduced by running `python3 data_processing.py` which produces `data.npz`, `feature_scaler.pkl`, and `target_scaler.pkl`. 
 
 ## Summary Statistics
 | Statistic | Value |
@@ -270,5 +270,5 @@ To mitigate these possible harms, we will thoroughly document our model and data
 - Caroline Pechenik wrote the code for the backward pass, trained, and tuned hyperparameters of the GRU model. She evaluated the model on the test set and provided baseline model results for comparison. She inserted the training curve into the README file, and wrote the Training section to describe how the hyperparameters were tuned. In the report, she wrote the Abstract, Conclusion, half of the Related Work, and a paragraph in the Discussion for the comparison to the baseline.  
 - Cindy Zheng completed the Model Architecture, Model Architecture Figure, Results, Discussion, and Limitation sections of the paper.
 - Han-Sun Yoo wrote the code for the forward pass of the model. She wrote the model description and the ethical consideration of the README file. She also wrote the Ethical Considerations and contributed to writing the Related Work section of the paper.
-- Katherine Qin wrote the data pre-processing script, and complete the introduction and data section of the README file. She also wrote the data section in the report.
+- Katherine Qin wrote the data pre-processing script, and completed the introduction and data section of the README file. She also wrote the data section in the report.
 
