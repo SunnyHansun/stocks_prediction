@@ -269,6 +269,6 @@ To mitigate these possible harms, we will thoroughly document our model and data
 # Authors
 - Caroline Pechenik wrote the code for the backward pass, trained, and tuned hyperparameters of the GRU model. She evaluated the model on the test set and provided baseline model results for comparison. She inserted the training curve into the README file, and wrote the Training section to describe how the hyperparameters were tuned. In the report, she wrote the Abstract, Conclusion, half of the Related Work, and a paragraph in the Discussion for the comparison to the baseline.  
 - Cindy Zheng completed the Model Architecture, Model Architecture Figure, Results, Discussion, and Limitation sections of the paper.
-- Han-Sun Yoo wrote the code for the forward pass of the model, and update the model description in the current paper. Also, she completed the model description and ethical considerations sections of the README.
+- Han-Sun Yoo wrote the code for the forward pass of the model. She wrote the model description and the ethical consideration of the README file. She also wrote the Ethical Considerations and contributed to writing the Related Work section of the paper.
 - Katherine Qin wrote the data pre-processing script, and complete the introduction and data section of the README file. She also wrote the data section in the report.
 
