@@ -267,7 +267,8 @@ To mitigate these possible harms, we will thoroughly document our model and data
 
 
 # Authors
-- Katherine Qin will write the data pre-processing scripts, and complete the data section of the README file. 
-- Han-Sun Yoo will write the code for the forward pass of the model, and update the model description in the current paper. Also, she will complete the model description and ethical considerations sections of the README. 
 - Caroline Pechenik will write the code for the backward pass and train the GRU model. She will insert the training curve into the README file, and describe how the hyperparameters were tuned. 
-- Cindy Zheng will interpret and write up the results for the README file and the research paper. She will also write the discussion and limitations sections of the research paper. 
+- Cindy Zheng completed the Model Architecture, Model Architecture Figure, Results, Discussion, and Limitation sections of the paper.
+- Han-Sun Yoo will write the code for the forward pass of the model, and update the model description in the current paper. Also, she will complete the model description and ethical considerations sections of the README.
+- Katherine Qin will write the data pre-processing scripts, and complete the data section of the README file. 
+
