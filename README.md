@@ -186,6 +186,68 @@ Rather than explicitly trying different epoch numbers, we implemented early stop
 
 Therefore, the final model trains with 4 epochs, uses a learning rate of 0.0025, has a dropout rate of 0.5, contains 2 layers, and 32 hidden units in each layer. 
 
+
+
+# Results
+
+## Evaluation Measure
+We evaluate the model with the **mean squared error (MSE)** between the predicted and true next-day closing ratio, computed on the standardized target:
+
+`MSE = (1/N) * sum_i (z_hat_i - z_i)^2`, where `z_i = (y_i - mean_train) / std_train`
+
+Here `y_i` is the true ratio `next close / current close` and `z_hat_i` is the model output. We use MSE because the task is a regression problem and MSE is also the training loss, so training, validation, and test numbers are directly comparable.
+
+How to read the numbers:
+- Because the target is standardized with training-set statistics, a model that always predicts the training mean has a training MSE of exactly **1.0**. A training MSE near 1.0 therefore means the model fits the training data no better than a constant.
+- The same reading holds only approximately for the validation and test sets, because their volatility differs from the training period.
+- The training MSE is a running average taken during training with dropout active. Validation and test MSE are computed in evaluation mode.
+
+## Quantitative Results
+The final model has 2 GRU layers, 32 hidden units, dropout 0.5, and 9,921 trainable parameters. It was trained with Adam (learning rate 0.0025, batch size 1) for 4 epochs.
+
+| Split | Period | Windows | MSE (standardized) |
+|---|---|---:|---:|
+| Training | 1930 to 1986 | 15,173 | 1.0141 |
+| Validation | 1986 to 2006 | 5,045 | 0.9163 |
+| Test | 2006 to October 2026 | 5,045 | 1.2147 |
+
+The training MSE is the average over the fourth epoch, with dropout active.
+
+- **Hyperparameter tuning.** Validation MSE varied very little across configurations (0.9155 to 0.9186 for every setting except a learning rate of 0.015, which gave 0.9266). The full tables are in the Training section.
+- **Training curve.** Over 8 epochs, training MSE stayed between about 1.002 and 1.016 and validation MSE stayed between about 0.916 and 0.927, with no clear downward trend in either. Validation MSE was lowest at epoch 4 (0.9163, essentially tied with epoch 1) and did not improve in later epochs (0.9175 to 0.9193).
+- **Reference constant.** A constant prediction of `z = 1` gives an MSE of 1.8854 on the validation set and 2.1751 on the test set. This constant corresponds to predicting a gain of about one standard deviation (roughly +1%) every day. It is a deliberately poor reference, so beating it says little about predictive skill.
+
+## Qualitative Results
+The table in the **Example Predictions on the Test Set** section shows the test windows with the lowest and highest squared error. Predicted values are after un-normalization.
+
+| | Predicted ratio | Actual ratio |
+|---|---:|---:|
+| Lowest error | 1.000886 | 1.000885 |
+| Highest error | 1.001248 | 0.880159 |
+
+- In the first example, the model predicted a move of +0.089% and the actual move was +0.089%. In the second, it predicted +0.125%, but the index fell about 12% in a single day.
+- The two predictions are close to each other even though the true ratios are far apart. Both are within about 0.1 percentage points of no change, while the standard deviation of the daily ratio in our data is about 1.1 percentage points (see Summary Statistics).
+- The first example should not be read as evidence of skill. It is the best of 5,045 test windows, picked after the fact, and a model whose outputs barely vary will match some windows almost exactly by chance.
+
+## Is This Performance Reasonable?
+The model performs about as well as a near-constant predictor, and **we do not claim that it extracts predictive signal**. We believe this is a reasonable outcome for this problem:
+
+1. **The problem is very hard.** In our data the average daily change is +0.03% (mean ratio 1.000297), about 38 times smaller than the daily standard deviation of 1.13%. Predicting no change and predicting the average daily change are practically the same prediction: using the full-dataset statistics from the Summary Statistics table, they differ by only about 0.0007 in standardized MSE. A model can only improve on these trivial predictors by finding structure beyond the drift, and we would expect such structure in daily returns to account for only a small fraction of the variance.
+2. **Our results match this expectation.** Training MSE stays near 1.0 throughout tuning, so the model fits the training data about as well as a constant does.
+3. **It is not overfitting.** The model is small (9,921 parameters for 15,173 training windows), and the lowest validation error was reached early and never improved.
+4. **The outputs are nearly constant.** In the two examples above, predictions differ by only 0.04 percentage points even though the true ratios differ by 12%.
+5. **The results are stable.** Validation MSE changes by only 0.001 to 0.003 across most configurations, and the only clear failure was the learning rate of 0.015.
+
+**Hypotheses for why the model does not do better:**
+- The signal-to-noise ratio of next-day returns is very low, so there may be little to learn.
+- The inputs are only three features derived from open, high, low, and close, with no trading volume or external information.
+- MSE is dominated by rare extreme days, such as the -12% example, that no price-history feature anticipates, so the cheapest way to lower MSE is to predict close to the mean.
+- Market behavior changes across eras, so patterns in 1930 to 1986 need not hold later.
+- Heavy regularization may push the model toward a constant. The largest dropout we tested (0.5) was also the best, and we stopped after 4 epochs.
+
+A comparison against correctly standardized constant baselines, and against directional accuracy, would turn these hypotheses into evidence. We did not run these comparisons.
+
+
 # Ethical Considerations
 
 ## Data Privacy and Consent
